@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="h3 mb-4">Hi {{ user.username }}</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card shadow-sm"><div class="card-body">
+      <div class="text-muted small">Total leads</div>
+      <div class="fs-3 fw-bold">{{ lead_count }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card shadow-sm"><div class="card-body">
+      <div class="text-muted small">New leads</div>
+      <div class="fs-3 fw-bold">{{ new_leads }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card shadow-sm"><div class="card-body">
+      <div class="text-muted small">Open deals</div>
+      <div class="fs-3 fw-bold">{{ open_deals }}</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card shadow-sm"><div class="card-body">
+      <div class="text-muted small">Won value</div>
+      <div class="fs-3 fw-bold text-success">₹{{ won_value|floatformat:"0g" }}</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-header fw-semibold">Deals by stage</div>
+      <ul class="list-group list-group-flush">
+        {% for stage in stages %}
+          <li class="list-group-item d-flex justify-content-between">
+            <span>{{ stage.label }}</span>
+            <span class="text-muted">{{ stage.count }} deal{{ stage.count|pluralize }} · ₹{{ stage.total|floatformat:"0g" }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-header fw-semibold">Recent leads</div>
+      <ul class="list-group list-group-flush">
+        {% for lead in recent_leads %}
+          <li class="list-group-item d-flex justify-content-between">
+            <span>{{ lead.name }}</span>
+            <span class="badge text-bg-secondary align-self-center">{{ lead.get_status_display }}</span>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">No leads yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
