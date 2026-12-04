@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Leads</h1>
+  <a class="btn btn-primary" href="{% url 'lead_create' %}">+ New lead</a>
+</div>
+
+<!-- Typing or changing the filter asks the server for new rows (HTMX), no page reload -->
+<form class="row g-2 mb-3"
+      hx-get="{% url 'lead_list' %}"
+      hx-trigger="input delay:300ms"
+      hx-target="#lead-rows"
+      hx-push-url="true">
+  <div class="col-md-6">
+    <input class="form-control" type="search" name="q" value="{{ q }}"
+           placeholder="Search by name, company or email">
+  </div>
+  <div class="col-md-3">
+    <select class="form-select" name="status">
+      <option value="">All statuses</option>
+      {% for key, label in statuses %}
+        <option value="{{ key }}" {% if key == status %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Name</th><th>Company</th><th>Contact</th><th>Status</th><th>Added</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="lead-rows">
+        {% include "crm/_lead_rows.html" %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

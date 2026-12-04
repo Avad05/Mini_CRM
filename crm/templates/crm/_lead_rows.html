@@ -1,0 +1,15 @@
+{% for lead in object_list %}
+  <tr>
+    <td class="fw-semibold">{{ lead.name }}</td>
+    <td>{{ lead.company|default:"—" }}</td>
+    <td class="small">{{ lead.email }}<br>{{ lead.phone }}</td>
+    <td><span class="badge text-bg-secondary">{{ lead.get_status_display }}</span></td>
+    <td class="small">{{ lead.created_at|date:"d M Y" }}</td>
+    <td class="text-end text-nowrap">
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'lead_edit' lead.pk %}">Edit</a>
+      <a class="btn btn-sm btn-outline-danger" href="{% url 'lead_delete' lead.pk %}">Delete</a>
+    </td>
+  </tr>
+{% empty %}
+  <tr><td colspan="6" class="text-center text-muted py-4">No leads found.</td></tr>
+{% endfor %}
