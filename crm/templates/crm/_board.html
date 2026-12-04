@@ -1,0 +1,38 @@
+<div class="row g-3 flex-nowrap overflow-auto pb-2">
+  {% for column in columns %}
+    <div class="col" style="min-width: 230px">
+      <div class="card h-100 shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <strong>{{ column.label }}</strong>
+          <span class="badge text-bg-dark">{{ column.deals|length }}</span>
+        </div>
+        <div class="card-body p-2">
+          <div class="small text-muted mb-2">₹{{ column.total|floatformat:"0g" }}</div>
+          {% for deal in column.deals %}
+            <div class="border rounded bg-white p-2 mb-2">
+              <div class="fw-semibold">{{ deal.title }}</div>
+              <div class="small text-muted">
+                ₹{{ deal.value|floatformat:"0g" }}{% if deal.lead %} · {{ deal.lead.name }}{% endif %}
+              </div>
+              <!-- Changing the stage posts it with HTMX and redraws the board -->
+              <select class="form-select form-select-sm mt-2" name="stage"
+                      hx-post="{% url 'deal_stage' deal.pk %}"
+                      hx-trigger="change"
+                      hx-target="#board">
+                {% for key, label in stages %}
+                  <option value="{{ key }}" {% if key == deal.stage %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              <div class="mt-1 small">
+                <a href="{% url 'deal_edit' deal.pk %}">Edit</a> ·
+                <a class="text-danger" href="{% url 'deal_delete' deal.pk %}">Delete</a>
+              </div>
+            </div>
+          {% empty %}
+            <p class="small text-muted mb-0">No deals</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>

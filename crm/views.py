@@ -7,8 +7,9 @@ from django.db.models import Count, Sum
 from django.shortcuts import redirect, render
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 from .models import Deal, Lead
+from django.views.decorators.http import require_POST
 from django.urls import reverse_lazy
-from .forms import LeadForm
+from .forms import LeadForm, DealForm
 
 
 # ------------ Accounts
@@ -125,3 +126,79 @@ class LeadDeleteView(OwnedMixin, DeleteView):
     template_name = "crm/confirm_delete.html"
     success_url = reverse_lazy("lead_list")
     extra_context = {"cancel_url": reverse_lazy("lead_list")}
+
+@login_required
+@require_POST
+def convert_lead(request, pk):
+    lead = get_object_or_404(Lead, pk=pk, owner=request.user)
+    deal = Deal.objects.create(
+        title=f"{lead.company or lead.name} deal",
+        lead=lead,
+        owner=request.user,
+    )
+    lead.status = "qualified"
+    lead.save(update_fields=["status"])
+    messages.success(request, f"{lead.name} is now a deal. Add its value below.")
+    return redirect("deal_edit", pk=deal.pk)
+
+# ---------------------------------------------------------------- Deals
+
+
+def board_context(user):
+    deals = Deal.objects.filter(owner=user).select_related("lead").order_by("-created_at")
+    columns = []
+    for key, label in Deal.STAGES:
+        stage_deals = [deal for deal in deals if deal.stage == key]
+        columns.append(
+            {
+                "label": label,
+                "deals": stage_deals,
+                "total": sum(deal.value for deal in stage_deals),
+            }
+        )
+    return {"columns": columns, "stages": Deal.STAGES}
+
+
+@login_required
+def deal_board(request):
+    return render(request, "crm/deal_board.html", board_context(request.user))
+
+
+@login_required
+@require_POST
+def deal_stage(request, pk):
+    """Called by HTMX when a stage dropdown changes; sends back the redrawn board."""
+    deal = get_object_or_404(Deal, pk=pk, owner=request.user)
+    stage = request.POST.get("stage")
+    if stage in dict(Deal.STAGES):
+        deal.stage = stage
+        deal.save(update_fields=["stage"])
+    return render(request, "crm/_board.html", board_context(request.user))
+
+
+class DealFormMixin:
+    model = Deal
+    form_class = DealForm
+    template_name = "crm/form.html"
+    success_url = reverse_lazy("deal_board")
+    extra_context = {"form_title": "deal", "cancel_url": reverse_lazy("deal_board")}
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["user"] = self.request.user
+        return kwargs
+
+
+class DealCreateView(LoginRequiredMixin, SetOwnerMixin, DealFormMixin, CreateView):
+    pass
+
+
+class DealUpdateView(OwnedMixin, DealFormMixin, UpdateView):
+    pass
+
+
+class DealDeleteView(OwnedMixin, DeleteView):
+    model = Deal
+    template_name = "crm/confirm_delete.html"
+    success_url = reverse_lazy("deal_board")
+    extra_context = {"cancel_url": reverse_lazy("deal_board")}
