@@ -27,7 +27,7 @@ python manage.py runserver
 Open http://127.0.0.1:8000
 
 ## Structure
-- `crm/models.py` - Lead and Deal tables
-- `crm/views.py` - pages and the HTMX endpoints
-- `crm/forms.py` - forms with Bootstrap styling
-- `crm/templates/` - pages; files starting with `_` are partials HTMX swaps in
+- `crm/models.py` - Lead and Deal tables.
+- `crm/views.py` - pages and the HTMX endpoints.
+- `crm/forms.py` - forms with Bootstrap styling.
+- `crm/templates/` - pages; files starting with `_` are partials HTMX swaps in.
